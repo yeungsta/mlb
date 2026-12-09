@@ -176,9 +176,8 @@ def matchup_synthesizer(state: State):
         summary = synthesis.content
 
     return {
-        # "title": synthesis.title,
-        # "summary": synthesis.summary
-        "summary": summary
+        "summary": summary,
+        "llm_model": report_writing_llm.model,
     }
 
 def title_maker(state: State):

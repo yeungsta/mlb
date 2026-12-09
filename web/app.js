@@ -43,6 +43,7 @@ syncEmailFields();
 
 let threadId;
 let running = false;
+let audioRequests = new AbortController();
 
 for (const [label, example] of starters) {
   const button = document.createElement("button");
@@ -58,6 +59,12 @@ for (const [label, example] of starters) {
 
 newChat.addEventListener("click", () => {
   threadId = undefined;
+  audioRequests.abort();
+  audioRequests = new AbortController();
+  for (const player of conversation.querySelectorAll("audio[src]")) {
+    player.pause();
+    URL.revokeObjectURL(player.src);
+  }
   conversation.replaceChildren();
   resetComposer();
   prompt.focus();
@@ -82,6 +89,65 @@ function addTrace(answer, text) {
   details.hidden = false;
 }
 
+async function playReport(answer, title, summary, signal) {
+  const audioSection = answer.querySelector(".report-audio");
+  const status = audioSection.querySelector(".audio-status");
+  const player = audioSection.querySelector("audio");
+  audioSection.hidden = false;
+  status.textContent = "Preparing report audio…";
+
+  try {
+    const response = await fetch("/langgraph/report-audio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, summary }),
+      signal,
+    });
+    if (!response.ok) {
+      status.textContent = response.status === 503
+        ? "Report audio is unavailable on this server."
+        : "Could not prepare report audio.";
+      return;
+    }
+
+    const audio = await response.blob();
+    if (signal.aborted) return;
+
+    player.addEventListener("play", () => {
+      for (const other of conversation.querySelectorAll("audio[src]")) {
+        if (other !== player && !other.paused) other.pause();
+      }
+      status.textContent = "Report audio";
+    });
+    player.addEventListener("error", () => {
+      player.hidden = true;
+      status.textContent = "Could not play report audio.";
+    });
+    const model = response.headers.get("X-Speech-Model");
+    if (model) {
+      const label = audioSection.querySelector(".speech-model");
+      label.textContent = `Speech model · ${model}`;
+      label.hidden = false;
+    }
+
+    player.src = URL.createObjectURL(audio);
+    player.hidden = false;
+    status.textContent = "Report audio";
+
+    try {
+      await player.play();
+    } catch (error) {
+      if (error.name === "NotAllowedError") {
+        status.textContent = "Press play to hear this report.";
+      } else if (!signal.aborted && error.name !== "AbortError") {
+        status.textContent = "Could not play report audio.";
+      }
+    }
+  } catch {
+    if (!signal.aborted) status.textContent = "Could not prepare report audio.";
+  }
+}
+
 composer.addEventListener("submit", async (event) => {
   event.preventDefault();
   const question = prompt.value.trim();
@@ -103,7 +169,7 @@ composer.addEventListener("submit", async (event) => {
   conversation.append(userMessage, answer);
   userMessage.scrollIntoView({ block: "nearest" });
 
-  const result = { title: "", summary: "", stats: "", emailStatus: "" };
+  const result = { title: "", summary: "", model: "", stats: "", emailStatus: "" };
   const setProgress = (message, value) => {
     if (status.textContent !== message) status.textContent = message;
     if (typeof value === "number") progress.value = value * 100;
@@ -153,6 +219,7 @@ composer.addEventListener("submit", async (event) => {
 
       if (data.matchup_synthesizer) {
         result.summary = data.matchup_synthesizer.summary ?? "";
+        result.model = data.matchup_synthesizer.llm_model ?? "";
       }
       if (data.title_maker) {
         result.title = data.title_maker.title ?? "";
@@ -163,6 +230,11 @@ composer.addEventListener("submit", async (event) => {
       const title = answer.querySelector(".report-title");
       title.textContent = result.title || "Matchup report";
       title.hidden = false;
+      if (result.model) {
+        const label = answer.querySelector(".report-model");
+        label.textContent = `Report LLM · ${result.model}`;
+        label.hidden = false;
+      }
       renderMarkdown(answer.querySelector(".report"), result.summary);
       setProgress("Report complete", 1);
     } else {
@@ -186,6 +258,12 @@ composer.addEventListener("submit", async (event) => {
       renderMarkdown(answer.querySelector(".stats-content"), result.stats);
       answer.querySelector(".stats").hidden = false;
       if (!result.summary) answer.querySelector(".stats").open = true;
+    }
+
+    if (result.summary) {
+      const title = answer.querySelector(".report-title").textContent;
+      const summary = answer.querySelector(".report").innerText.trim();
+      if (summary) void playReport(answer, title, summary, audioRequests.signal);
     }
   } catch (error) {
     setProgress("Run failed");

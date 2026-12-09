@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -675,8 +675,8 @@ name = "httpcore2"
 version = "2.16.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "h11", marker = "sys_platform != 'emscripten'" },
-    { name = "truststore", marker = "sys_platform != 'emscripten'" },
+    { name = "h11" },
+    { name = "truststore" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/92/9d/df40b41f7db0370f82019820709244e7b660c52aa3da3c9e5c4e8141f6e6/httpcore2-2.16.2.tar.gz", hash = "sha256:6c519d0f7b44f7269fa9bbb4d2763db395a4a2370f046d8e8e0a4b38227815d2", size = 70064, upload-time = "2026-11-16T10:12:19.491Z" }
 wheels = [
@@ -1586,17 +1586,18 @@ dependencies = [
     { name = "langgraph-supervisor" },
     { name = "markdown" },
     { name = "mlb-statsapi" },
+    { name = "openai" },
     { name = "pandas" },
     { name = "pybaseball" },
     { name = "pydantic" },
     { name = "pytz" },
+    { name = "starlette" },
     { name = "typing-extensions" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "langgraph-cli", extra = ["inmem"] },
-    { name = "openai" },
     { name = "pytest" },
     { name = "pytest-dotenv" },
     { name = "simpleaudio" },
@@ -1614,17 +1615,18 @@ requires-dist = [
     { name = "langgraph-supervisor", specifier = "==0.0.31" },
     { name = "markdown", specifier = "==3.10.2" },
     { name = "mlb-statsapi", specifier = "==1.9.0" },
+    { name = "openai", specifier = ">=3.46.0" },
     { name = "pandas", specifier = "==3.0.2" },
     { name = "pybaseball", specifier = "==2.2.7" },
     { name = "pydantic", specifier = "==2.13.3" },
     { name = "pytz", specifier = ">=2026.2" },
+    { name = "starlette" },
     { name = "typing-extensions", specifier = "==4.15.0" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.4.26" },
-    { name = "openai", specifier = ">=3.46.0" },
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "pytest-dotenv", specifier = ">=0.5.2" },
     { name = "simpleaudio", specifier = ">=1.0.4" },

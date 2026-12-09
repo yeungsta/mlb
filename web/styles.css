@@ -202,13 +202,13 @@ textarea, input[type="email"] {
 
 textarea { resize: vertical; }
 
-.email-options {
+.report-options {
   display: grid;
   gap: .65rem;
   margin-top: .85rem;
 }
 
-.email-toggle {
+.report-toggle {
   display: flex;
   align-items: center;
   gap: .55rem;
@@ -216,7 +216,7 @@ textarea { resize: vertical; }
   cursor: pointer;
 }
 
-.email-toggle input {
+.report-toggle input {
   width: 1.1rem;
   height: 1.1rem;
   margin: 0;
@@ -227,10 +227,21 @@ textarea { resize: vertical; }
 
 #email-fields input { margin-top: .25rem; }
 
-.email-status {
+.email-status, .report-audio {
   margin-top: .65rem;
   color: #425b7b;
   font-size: .9375rem;
+}
+
+.model-label {
+  color: #425b7b;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.report-audio audio {
+  width: min(100%, 24rem);
+  margin-top: .35rem;
 }
 
 @media (max-width: 35rem) {

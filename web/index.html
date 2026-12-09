@@ -31,8 +31,8 @@
           <textarea id="prompt" rows="2" required placeholder="Ask about a player, matchup, or game"></textarea>
           <button id="send" type="submit">Send</button>
         </div>
-        <div class="email-options">
-          <label class="email-toggle">
+        <div class="report-options">
+          <label class="report-toggle">
             <input id="email-report" type="checkbox">
             Email this report
           </label>
@@ -51,8 +51,14 @@
             <progress max="100" aria-label="Report progress"></progress>
           </div>
           <h2 class="report-title" hidden></h2>
+          <p class="report-model model-label" hidden></p>
           <div class="report"></div>
           <p class="email-status" role="status" hidden></p>
+          <div class="report-audio" hidden>
+            <p class="audio-status" role="status"></p>
+            <p class="speech-model model-label" hidden></p>
+            <audio controls preload="none" aria-label="Report narration" hidden></audio>
+          </div>
           <details class="stats" hidden>
             <summary>Retrieved stats</summary>
             <div class="stats-content"></div>
