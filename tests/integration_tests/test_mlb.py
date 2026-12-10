@@ -1,4 +1,5 @@
-import os
+from io import BytesIO
+import wave
 from urllib import response
 
 import pytest
@@ -9,16 +10,6 @@ from src.mlb_single_agent_retriever import build_graph
 from models import state
 
 SPEECH_PLAYBACK_ENABLED = True  # Set to False to disable speech playback during tests
-# Set to the desired voice for speech playback
-# american accent:
-# SPEECH_VOICE = "Zoey"  
-# SPEECH_VOICE = "Easton"
-# british accent:
-# SPEECH_VOICE = "Freya"
-# SPEECH_VOICE = "Spencer"
-# interesting characters
-# SPEECH_VOICE = "Old Mortlake"
-SPEECH_VOICE = "The Thing Under the Stairs"
 
 def assert_tool_calls(messages, expected_tool_calls):
     tool_calls = [
@@ -163,29 +154,11 @@ def test_game_info():
     expected_tool_calls = ["current_date", "retrieve_game_id", "game_info", "starting_lineups"]
     assert_tool_calls(result["messages"], expected_tool_calls=expected_tool_calls)
 
-def speak_results(result:dict):
-    title = result["title"]
-    summary = result["summary"]
-    speak_text(f"{title}, by Vin Scully AI. {summary}", voice=SPEECH_VOICE)
-
-def speak_text(summary_text:str, voice:str="default"):
-    # use speech LLM to speak the title
-    from openai import OpenAI
-
-    client = OpenAI(base_url=os.getenv("OLLAMA_API_V1_BASE"), api_key=os.getenv("OLLAMA_API_KEY"))
-
-    print(f"\nSpeaking summary with voice '{voice}': {summary_text}\n")
-
-    with client.audio.speech.with_streaming_response.create(
-        model="phonon",
-        voice=voice,
-        input=summary_text,
-        response_format="wav",
-    ) as response:
-        response.stream_to_file("report_speech.wav")
-
-    #immediately playback the .wav file
+def speak_results(result: dict):
     import simpleaudio as sa
-    wave_obj = sa.WaveObject.from_wave_file("report_speech.wav")
-    play_obj = wave_obj.play()
-    play_obj.wait_done()
+
+    from src.api.report_audio import synthesize_report
+
+    audio = synthesize_report(result["title"], result["summary"])
+    with wave.open(BytesIO(audio), "rb") as wav:
+        sa.WaveObject.from_wave_read(wav).play().wait_done()

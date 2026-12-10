@@ -4,6 +4,9 @@
   "graphs": {
     "vin-ai": "./src/mlb_single_agent_retriever.py:build_graph"
   },
+  "http": {
+    "app": "./src/api/report_audio.py:app"
+  },
   "env": ".env",
   "image_distro": "wolfi"
 }
